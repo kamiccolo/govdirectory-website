@@ -1,0 +1,31 @@
+# expected_result_count: 74
+SELECT DISTINCT
+  ?qid
+  ?orgLabel
+  ?orgDescription
+  ?type
+  ?typeLabel
+  ?country
+  ?cofog
+WHERE { BIND(wd:Q37 AS ?country)
+  {
+    VALUES ?type {
+      wd:Q1363145    # municipality of Lithuanian (10)
+      wd:Q17301072   # district municipality of Lithuania (43)
+      wd:Q17166803   # city municipality of Lithuania (7)
+      wd:Q131194600  # ministry of Lithuania (14)
+    }
+    ?org wdt:P31 ?type ;
+         wdt:P17 ?country .
+  }
+  MINUS { ?org wdt:P576 [] }
+  MINUS { ?org wdt:P1366 [] }
+  MINUS { ?org wdt:P3999 [] }
+  OPTIONAL {
+    ?org wdt:P9798/wdt:P279* ?cofog .
+    MINUS { ?cofog wdt:P279 [] }
+  }
+  BIND(REPLACE(STR(?org), "http://www.wikidata.org/entity/", "") AS ?qid)
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,lt,mul". }
+}
+ORDER BY ?type ?topic
